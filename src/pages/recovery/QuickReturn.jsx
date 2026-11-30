@@ -189,7 +189,6 @@ export default function QuickReturn() {
       // no linkage to any other invoice required.
       await api.post('/recoveries', {
         sale_id: activeInvoice.id,
-        salesman_id: activeInvoice.salesman_id || null,
         date: returnDate,
         notes: 'Quick Return — standalone return, not linked to a new invoice',
         recovery_items: [],
@@ -254,9 +253,9 @@ export default function QuickReturn() {
               </select>
             </div>
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">Supplier</label>
+              <label className="form-label">Delivery By</label>
               <select className="form-control" value={filterSupplier} onChange={e => setFilterSupplier(e.target.value)}>
-                <option value="">All Suppliers</option>
+                <option value="">All</option>
                 {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             </div>

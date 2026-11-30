@@ -38,11 +38,12 @@ export function monthToDate() {
 }
 
 /** Quick ranges offered in the Period field (PKT calendar). */
-function datePresets(required) {
+function datePresets(required, withToday) {
   const today = todayPKT();
   const monthStart = `${today.slice(0, 7)}-01`;
   const lastMonthStart = addMonthsPKT(monthStart, -1);
   const list = [
+    ...(withToday ? [{ key: 'today', label: 'Today', from: today, to: today }] : []),
     { key: 'mtd', label: 'This month', from: monthStart, to: today },
     { key: 'last', label: 'Last month', from: lastMonthStart, to: dayBefore(monthStart) },
     { key: 'q', label: 'Last 3 months', from: addMonthsPKT(monthStart, -2), to: today },
@@ -58,11 +59,12 @@ export const Req = () => <span className="rp-req" aria-hidden="true">*</span>;
 /**
  * Period (quick ranges) + From + To, on one line with the other filters.
  * `onChange(from, to)` gets both values. `required` marks both dates and
- * leaves out "All dates". Picking "Custom range" moves the cursor to From;
+ * leaves out "All dates"; `withToday` adds a "Today" quick range first (for
+ * day-by-day reports). Picking "Custom range" moves the cursor to From;
  * typing a date that matches no quick range shows "Custom range".
  */
-export function DateRangeFields({ from, to, onChange, required = false }) {
-  const presets = useMemo(() => datePresets(required), [required]);
+export function DateRangeFields({ from, to, onChange, required = false, withToday = false }) {
+  const presets = useMemo(() => datePresets(required, withToday), [required, withToday]);
   const [custom, setCustom] = useState(false);
   const id = useId();
   const match = presets.find(p => p.from === (from || '') && p.to === (to || ''))?.key;

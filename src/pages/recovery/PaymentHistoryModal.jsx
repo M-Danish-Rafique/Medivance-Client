@@ -72,6 +72,14 @@ export default function PaymentHistoryModal({
               </div>
               <div style={{ fontWeight: 700, fontSize: 14 }}>{historySale.customer_name}</div>
             </div>
+            {/* Every entry on the invoice is credited to its Delivery By, so
+                it is stated once here rather than on each entry. */}
+            <div>
+              <div style={{ fontSize: 10, color: 'var(--gray-500)', letterSpacing: 0.3, textTransform: 'uppercase', fontWeight: 700 }}>
+                Delivery By
+              </div>
+              <div style={{ fontWeight: 600, fontSize: 13 }}>{historySale.delivery_by_name || 'Not assigned'}</div>
+            </div>
             {historySale.date && (
               <div style={{ textAlign: 'right' }}>
                 <div style={{ fontSize: 10, color: 'var(--gray-500)', letterSpacing: 0.3, textTransform: 'uppercase', fontWeight: 700 }}>
@@ -120,7 +128,7 @@ export default function PaymentHistoryModal({
                   <div style={{ color: parseFloat(h.total_return_amount) > 0 ? 'var(--amber)' : 'var(--gray-400)' }}>{formatCurrency(h.total_return_amount)}</div>
                   <div style={{ fontWeight: 700, color: 'var(--green)' }}>{formatCurrency(h.net_collected)}</div>
                   <div style={{ fontWeight: 600, color: parseFloat(h.pending_amount) > 0 ? 'var(--amber)' : 'var(--green)' }}>{formatCurrency(h.pending_amount)}</div>
-                  <div style={{ fontSize: 12, color: 'var(--gray-500)' }}>{h.notes || (h.salesman_name ? `Collected by ${h.salesman_name}` : '—')}</div>
+                  <div style={{ fontSize: 12, color: 'var(--gray-500)' }}>{h.notes || '—'}</div>
                   {isAdmin && (
                     <div>
                       <button className="btn btn-outline btn-sm" style={{ fontSize: 11, padding: '4px 8px' }}

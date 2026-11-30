@@ -14,6 +14,7 @@ export default function RecoveryModal({
   saleDetail,
   employees,
   recHeader,
+  deliveryByLocked,
   setRecHeader,
   amountRecovered,
   setAmountRecovered,
@@ -114,18 +115,27 @@ export default function RecoveryModal({
                 onChange={e => setRecHeader(p => ({ ...p, date: e.target.value }))} />
             </div>
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">Supplier</label>
+              <label className="form-label" htmlFor="recovery-delivery-by">Delivery By</label>
               <select
+                id="recovery-delivery-by"
                 className="form-control"
-                value={recHeader.salesman_id || ''}
-                onChange={e => setRecHeader(p => ({ ...p, salesman_id: e.target.value }))}
+                value={recHeader.delivery_by || ''}
+                disabled={deliveryByLocked}
+                aria-describedby={deliveryByLocked ? 'recovery-delivery-by-hint' : undefined}
+                onChange={e => setRecHeader(p => ({ ...p, delivery_by: e.target.value }))}
               >
                 <option value="">— Select —</option>
                 {employees.map(emp => (
                   <option key={emp.id} value={emp.id}>{emp.name}</option>
                 ))}
               </select>
-              <SavedInactiveNote people={employees} value={recHeader.salesman_id} />
+              {deliveryByLocked ? (
+                <div id="recovery-delivery-by-hint" style={{ fontSize: 11, color: 'var(--gray-500)', marginTop: 4 }}>
+                  Locked after the first recovery.
+                </div>
+              ) : (
+                <SavedInactiveNote people={employees} value={recHeader.delivery_by} />
+              )}
             </div>
             <div className="form-group" style={{ margin: 0 }}>
               <label className="form-label">Notes</label>

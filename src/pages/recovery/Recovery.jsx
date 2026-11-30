@@ -69,7 +69,7 @@ export default function Recovery() {
   const [saleDetail, setSaleDetail] = useState(null);
   const [recoveryLines, setRecoveryLines] = useState([]);
   const [returnLines, setReturnLines] = useState([]);
-  const [recHeader, setRecHeader] = useState({ date: todayPKT(), salesman_id: '', notes: '' });
+  const [recHeader, setRecHeader] = useState({ date: todayPKT(), delivery_by: '', notes: '' });
 
   const [amountRecovered, setAmountRecovered] = useState('');
   const [saving, setSaving] = useState(false);
@@ -162,14 +162,12 @@ export default function Recovery() {
       setRecoveryLines(recLines);
       setReturnLines(retLines);
       setFullReturnCurrent(false);
-      // Recoveries are performed by the SUPPLIER assigned to the invoice, not
-      // the salesman — the sale form captures that in `delivery_by`.
-      // Pre-fill the modal's Supplier dropdown from there so the correct
-      // person is selected by default.
-      const invoiceSupplierId = r.data.delivery_by ?? sale.delivery_by;
+      // Delivery By lives on the invoice only (sales.delivery_by). The form
+      // starts from it; saving with another person changes the invoice, which
+      // the server allows only before the first recovery (or to fill a blank).
       setRecHeader({
         date: todayPKT(),
-        salesman_id: invoiceSupplierId || '',
+        delivery_by: r.data.delivery_by ?? '',
         notes: '',
       });
       setAmountRecovered('');
@@ -359,14 +357,17 @@ export default function Recovery() {
   const totalDiscount = recoveryLines.reduce((s, l) => s + parseFloat(l.discount_given || 0), 0);
   const currentReturnAmt = returnLines.reduce((s, l) => s + parseFloat(l.return_amount || 0), 0);
   const totalReturnAmt = currentReturnAmt;
-  // The Supplier picker lists active suppliers. The invoice's own Delivery By
+  // The Delivery By picker lists active people. The invoice's own Delivery By
   // stays selectable (and pre-selected) even if deactivated since, because a
-  // recovery is still credited to the original supplier.
+  // recovery is still credited to the invoice's Delivery By.
   const modalSuppliers = useMemo(() => (
     saleDetail
       ? withSavedEmployee(suppliers, { id: saleDetail.delivery_by, name: saleDetail.delivery_by_name, status: saleDetail.delivery_by_status })
       : suppliers
   ), [saleDetail, suppliers]);
+  // Fixed once the invoice has a Delivery By and a recovery (owner decision
+  // 2026-12-01); a blank Delivery By can still be filled.
+  const deliveryByLocked = !!saleDetail?.delivery_by && Number(saleDetail?.recovery_count) > 0;
 
   const invoiceTotal = saleDetail ? parseFloat(saleDetail.total_amount) : 0;
   // Figures already banked from a PRIOR (partial) recovery installment on this same invoice, if any.
@@ -491,7 +492,7 @@ export default function Recovery() {
     try {
       await api.post('/recoveries', {
         sale_id: selectedSale.id,
-        salesman_id: recHeader.salesman_id || null,
+        ...(deliveryByLocked ? {} : { delivery_by: recHeader.delivery_by || null }),
         date: recHeader.date, notes: recHeader.notes,
         recovery_items: validRecovery,
         return_items: allReturns,
@@ -564,6 +565,7 @@ export default function Recovery() {
         saleDetail={saleDetail}
         employees={modalSuppliers}
         recHeader={recHeader}
+        deliveryByLocked={deliveryByLocked}
         setRecHeader={setRecHeader}
         amountRecovered={amountRecovered}
         setAmountRecovered={setAmountRecovered}

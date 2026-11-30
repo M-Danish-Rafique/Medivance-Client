@@ -302,10 +302,10 @@ export default function QuickRecovery() {
               </select>
             </div>
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">Supplier</label>
+              <label className="form-label">Delivery By</label>
               <select className="form-control" value={filterSupplier}
                 onChange={e => { setFilterSupplier(e.target.value); setFiltersDirty(true); }}>
-                <option value="">All Suppliers</option>
+                <option value="">All</option>
                 {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             </div>
