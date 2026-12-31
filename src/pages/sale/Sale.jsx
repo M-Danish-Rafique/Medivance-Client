@@ -1122,7 +1122,7 @@ export default function Sale() {
   };
 
   const saveNewCustomer = async () => {
-    if (!newCustForm.name) return toast.error('Name required');
+    if (!newCustForm.name.trim()) return toast.error('Name required');
     setSavingCust(true);
     try {
       const r = await api.post('/customers', newCustForm);
@@ -1132,7 +1132,7 @@ export default function Sale() {
       setNewCustModal(false);
       setNewCustForm({ name: '', phone: '', address: '', city_id: '' });
       toast.success('Customer added');
-    } catch { toast.error('Error'); } finally { setSavingCust(false); }
+    } catch (err) { toast.error(err.response?.data?.message || 'Error'); } finally { setSavingCust(false); }
   };
 
   const fmt = formatCurrency;
