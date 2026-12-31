@@ -164,7 +164,7 @@ export default function Customers() {
   };
 
   const handleSave = async () => {
-    if (!form.name) return toast.error('Customer name required');
+    if (!form.name.trim()) return toast.error('Customer name required');
     if (!form.territory_id) return toast.error('Please select a location (territory)');
     setSaving(true);
     try {
@@ -225,11 +225,13 @@ export default function Customers() {
     } catch (err) { toast.error('Error'); } finally { setSubSaving(false); }
   };
 
+  const normText = (s) => (s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const searchTerm = normText(search);
   const filtered = data
     .filter(c =>
-      c.name.toLowerCase().includes(search.toLowerCase()) ||
-      (c.area_name || '').toLowerCase().includes(search.toLowerCase()) ||
-      (c.territory_name || '').toLowerCase().includes(search.toLowerCase())
+      normText(c.name).includes(searchTerm) ||
+      normText(c.area_name).includes(searchTerm) ||
+      normText(c.territory_name).includes(searchTerm)
     )
     .filter(c => {
       if (typeFilter === 'licensed') return !!c.is_licensed;
